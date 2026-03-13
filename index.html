@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GamePulse — Live Event Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep:    #080c14;
+    --bg-panel:   #0d1320;
+    --bg-card:    #111827;
+    --bg-hover:   #162035;
+    --border:     #1e2d45;
+    --border-hi:  #2a4070;
+    --accent:     #00d4ff;
+    --accent2:    #ff6b35;
+    --accent3:    #7c3aed;
+    --green:      #10d48e;
+    --yellow:     #f59e0b;
+    --red:        #ef4444;
+    --text-1:     #e8edf5;
+    --text-2:     #8fa3bf;
+    --text-3:     #4d6480;
+    --font-head:  'Rajdhani', sans-serif;
+    --font-mono:  'IBM Plex Mono', monospace;
+    --font-body:  'Nunito', sans-serif;
+    --radius:     10px;
+    --glow:       0 0 20px rgba(0,212,255,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-1);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(8,12,20,0.95);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    padding: 0 24px;
+    height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--font-head);
+    font-size: 22px; font-weight: 700;
+    color: var(--text-1); text-decoration: none;
+  }
+  .nav-logo .pulse-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+  .nav-logo span { color: var(--accent); }
+
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .nav-search {
+    display: flex; align-items: center;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    gap: 8px;
+    transition: border-color 0.2s;
+  }
+  .nav-search:focus-within { border-color: var(--accent); }
+  .nav-search input {
+    background: none; border: none; outline: none;
+    color: var(--text-1); font-family: var(--font-body); font-size: 14px;
+    width: 180px;
+  }
+  .nav-search input::placeholder { color: var(--text-3); }
+  .nav-search svg { color: var(--text-3); flex-shrink: 0; }
+
+  .btn {
+    font-family: var(--font-head); font-weight: 600; font-size: 15px;
+    padding: 8px 20px; border-radius: 6px; cursor: pointer;
+    border: none; transition: all 0.2s; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-ghost {
+    background: transparent; color: var(--text-2);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary {
+    background: var(--accent); color: #000;
+  }
+  .btn-primary:hover { background: #33ddff; box-shadow: var(--glow); }
+  .btn-accent2 {
+    background: var(--accent2); color: #fff;
+  }
+
+  /* ===== LAYOUT ===== */
+  .app { position: relative; z-index: 1; }
+
+  .hero-banner {
+    background: linear-gradient(135deg, #080c14 0%, #0a1628 40%, #0d1a35 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 24px 28px;
+    position: relative; overflow: hidden;
+  }
+  .hero-banner::after {
+    content: '';
+    position: absolute; top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-content { max-width: 1400px; margin: 0 auto; }
+  .hero-title {
+    font-family: var(--font-head); font-size: clamp(22px, 4vw, 36px); font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .hero-title span { color: var(--accent); }
+  .hero-sub { color: var(--text-2); font-size: 14px; margin-bottom: 20px; }
+
+  .stats-row {
+    display: flex; gap: 24px; flex-wrap: wrap;
+  }
+  .stat-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 6px; padding: 8px 14px;
+    font-size: 13px;
+  }
+  .stat-chip .val {
+    font-family: var(--font-mono); font-weight: 500; color: var(--accent);
+  }
+  .stat-chip .lbl { color: var(--text-2); }
+  .live-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(16,212,142,0.12); border: 1px solid rgba(16,212,142,0.3);
+    color: var(--green); border-radius: 20px; padding: 3px 10px;
+    font-size: 12px; font-weight: 600;
+  }
+  .live-badge::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+    animation: pulse 1.5s infinite;
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  .main-content {
+    max-width: 1400px; margin: 0 auto;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 24px;
+  }
+
+  @media (max-width: 900px) {
+    .main-content { grid-template-columns: 1fr; padding: 16px; }
+    .sidebar { display: none; }
+    .sidebar.mobile-open { display: block; }
+  }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {}
+  .sidebar-section { margin-bottom: 20px; }
+  .sidebar-title {
+    font-family: var(--font-head); font-size: 11px; font-weight: 700;
+    color: var(--text-3); letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 10px; padding: 0 4px;
+  }
+
+  .filter-btn {
+    width: 100%; text-align: left;
+    background: none; border: none;
+    padding: 8px 12px; border-radius: 6px;
+    color: var(--text-2); font-family: var(--font-body); font-size: 14px;
+    cursor: pointer; display: flex; align-items: center; gap: 8px;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+  }
+  .filter-btn:hover { background: var(--bg-hover); color: var(--text-1); }
+  .filter-btn.active { background: rgba(0,212,255,0.1); color: var(--accent); border-left: 2px solid var(--accent); padding-left: 10px; }
+  .filter-btn .count {
+    margin-left: auto; font-family: var(--font-mono); font-size: 11px;
+    background: var(--bg-panel); border: 1px solid var(--border);
+    padding: 1px 6px; border-radius: 10px; color: var(--text-3);
+  }
+  .filter-btn.active .count { border-color: var(--accent); color: var(--accent); }
+
+  .genre-list { display: flex; flex-direction: column; gap: 2px; }
+
+  /* ===== GAME FEED ===== */
+  .feed {}
+  .feed-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+  }
+  .feed-title {
+    font-family: var(--font-head); font-size: 20px; font-weight: 700;
+  }
+  .feed-controls { display: flex; gap: 8px; }
+  .sort-select {
+    background: var(--bg-panel); border: 1px solid var(--border);
+    color: var(--text-2); font-family: var(--font-body); font-size: 13px;
+    padding: 6px 12px; border-radius: 6px; cursor: pointer;
+    outline: none;
+  }
+  .sort-select:focus { border-color: var(--accent); }
+
+  /* ===== GAME CARD ===== */
+  .game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+  }
+
+  .game-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: all 0.2s;
+    cursor: pointer;
+    position: relative;
+  }
+  .game-card:hover {
+    border-color: var(--border-hi);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4), 0 0 1px rgba(0,212,255,0.2);
+  }
+  .game-card.has-live { border-color: rgba(16,212,142,0.3); }
+  .game-card.has-live::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--green), transparent);
+  }
+
+  .card-header {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 16px 16px 12px;
+  }
+  .game-icon {
+    width: 52px; height: 52px; border-radius: 8px;
+    background: var(--bg-panel);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+    border: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+  .game-icon-img {
+    width: 100%; height: 100%; object-fit: cover; border-radius: 7px;
+  }
+  .card-meta { flex: 1; min-width: 0; }
+  .card-game-name {
+    font-family: var(--font-head); font-size: 17px; font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin-bottom: 3px;
+  }
+  .card-publisher { font-size: 12px; color: var(--text-3); margin-bottom: 6px; }
+  .card-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px; padding: 2px 8px; border-radius: 10px;
+    font-weight: 600; border: 1px solid transparent;
+  }
+  .tag-genre { background: rgba(124,58,237,0.15); color: #a78bfa; border-color: rgba(124,58,237,0.25); }
+  .tag-platform { background: rgba(0,212,255,0.1); color: var(--accent); border-color: rgba(0,212,255,0.2); }
+
+  .card-players {
+    display: flex; align-items: center; gap: 6px;
+    padding: 0 16px 12px;
+    font-size: 12px; color: var(--text-3);
+  }
+  .player-bar-wrap { flex: 1; height: 3px; background: var(--bg-panel); border-radius: 2px; overflow: hidden; }
+  .player-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent3)); border-radius: 2px; transition: width 1s ease; }
+  .player-count { font-family: var(--font-mono); font-size: 11px; color: var(--accent); white-space: nowrap; }
+
+  .events-section { padding: 0 12px 14px; }
+  .events-label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--text-3); font-weight: 700; margin-bottom: 8px; padding: 0 4px;
+  }
+  .event-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px; border-radius: 6px;
+    background: var(--bg-panel); border: 1px solid var(--border);
+    margin-bottom: 6px; transition: border-color 0.15s;
+  }
+  .event-item:hover { border-color: var(--border-hi); }
+  .event-dot {
+    width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0;
+  }
+  .dot-live { background: var(--green); box-shadow: 0 0 6px var(--green); animation: pulse 2s infinite; }
+  .dot-upcoming { background: var(--yellow); }
+  .dot-ending { background: var(--red); animation: pulse 1.5s infinite; }
+
+  .event-body { flex: 1; min-width: 0; }
+  .event-name { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .event-type { font-size: 11px; color: var(--text-3); margin-bottom: 3px; }
+  .event-timer {
+    font-family: var(--font-mono); font-size: 11px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .timer-live { color: var(--green); }
+  .timer-upcoming { color: var(--yellow); }
+  .timer-ending { color: var(--red); }
+
+  .no-events {
+    padding: 12px;
+    text-align: center;
+    color: var(--text-3);
+    font-size: 13px;
+    background: var(--bg-panel);
+    border-radius: 6px;
+    border: 1px dashed var(--border);
+  }
+
+  .card-footer {
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .rank-badge {
+    font-family: var(--font-mono); font-size: 11px; color: var(--text-3);
+  }
+  .rank-badge span { color: var(--accent); }
+  .card-actions { display: flex; gap: 6px; }
+  .icon-btn {
+    background: none; border: 1px solid var(--border);
+    color: var(--text-3); padding: 4px 8px; border-radius: 5px;
+    cursor: pointer; font-size: 12px; font-family: var(--font-body);
+    transition: all 0.15s;
+  }
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .icon-btn.tracked { border-color: var(--green); color: var(--green); background: rgba(16,212,142,0.1); }
+
+  /* ===== LOCKED STATE ===== */
+  .locked-overlay {
+    background: linear-gradient(to bottom, transparent 0%, rgba(8,12,20,0.97) 60%);
+    position: fixed; bottom: 0; left: 0; right: 0;
+    padding: 60px 24px 32px;
+    z-index: 50;
+    text-align: center;
+  }
+  .locked-cta {
+    max-width: 480px; margin: 0 auto;
+  }
+  .locked-title { font-family: var(--font-head); font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+  .locked-title span { color: var(--accent); }
+  .locked-sub { color: var(--text-2); font-size: 14px; margin-bottom: 16px; }
+  .locked-btns { display: flex; gap: 10px; justify-content: center; }
+
+  /* ===== MODALS ===== */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.8); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .modal-backdrop.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border-hi);
+    border-radius: 14px; width: 100%; max-width: 420px;
+    padding: 32px;
+    transform: scale(0.95); transition: transform 0.2s;
+    position: relative;
+  }
+  .modal-backdrop.open .modal { transform: scale(1); }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: none; border: none; color: var(--text-3); cursor: pointer; font-size: 20px;
+    transition: color 0.15s;
+  }
+  .modal-close:hover { color: var(--text-1); }
+  .modal-title { font-family: var(--font-head); font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+  .modal-sub { color: var(--text-2); font-size: 14px; margin-bottom: 24px; }
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 13px; font-weight: 600; color: var(--text-2); margin-bottom: 6px; display: block; }
+  .form-input {
+    width: 100%; background: var(--bg-panel); border: 1px solid var(--border);
+    color: var(--text-1); font-family: var(--font-body); font-size: 14px;
+    padding: 10px 14px; border-radius: 6px; outline: none; transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--accent); }
+  .form-input::placeholder { color: var(--text-3); }
+  .modal-divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+  .modal-switch { font-size: 13px; color: var(--text-2); text-align: center; }
+  .modal-switch a { color: var(--accent); cursor: pointer; text-decoration: none; }
+  .modal-switch a:hover { text-decoration: underline; }
+
+  /* ===== USER VIEW ===== */
+  .user-header {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 20px;
+  }
+  .user-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head); font-size: 18px; font-weight: 700; color: #fff;
+  }
+  .user-info { flex: 1; }
+  .user-name { font-family: var(--font-head); font-size: 16px; font-weight: 700; }
+  .user-since { font-size: 12px; color: var(--text-3); }
+
+  .tabs {
+    display: flex; gap: 0; margin-bottom: 20px;
+    background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 4px;
+  }
+  .tab-btn {
+    flex: 1; padding: 8px; border-radius: 5px;
+    background: none; border: none; cursor: pointer;
+    font-family: var(--font-head); font-size: 14px; font-weight: 600;
+    color: var(--text-3); transition: all 0.15s;
+  }
+  .tab-btn.active { background: var(--bg-card); color: var(--text-1); box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+
+  /* ===== SEARCH RESULTS ===== */
+  .search-dropdown {
+    position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+    background: var(--bg-card); border: 1px solid var(--border-hi);
+    border-radius: var(--radius); z-index: 300; overflow: hidden;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+    max-height: 320px; overflow-y: auto;
+  }
+  .search-result {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; cursor: pointer; transition: background 0.1s;
+    border-bottom: 1px solid var(--border);
+  }
+  .search-result:last-child { border-bottom: none; }
+  .search-result:hover { background: var(--bg-hover); }
+  .search-result .sr-icon { font-size: 20px; }
+  .search-result .sr-name { font-weight: 600; font-size: 14px; }
+  .search-result .sr-genre { font-size: 12px; color: var(--text-3); }
+  .nav-search-wrap { position: relative; }
+
+  /* ===== TOAST ===== */
+  .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 500; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    background: var(--bg-card); border: 1px solid var(--border-hi);
+    border-radius: 8px; padding: 12px 16px;
+    font-size: 14px; min-width: 220px;
+    display: flex; align-items: center; gap: 10px;
+    animation: slideIn 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+  @keyframes slideIn {
+    from { transform: translateX(40px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  .toast.success { border-left: 3px solid var(--green); }
+  .toast.info { border-left: 3px solid var(--accent); }
+
+  /* ===== MOBILE FAB ===== */
+  .mobile-fab {
+    display: none;
+    position: fixed; bottom: 80px; right: 20px; z-index: 60;
+    width: 50px; height: 50px; border-radius: 50%;
+    background: var(--accent); color: #000;
+    border: none; cursor: pointer; font-size: 22px;
+    box-shadow: 0 4px 20px rgba(0,212,255,0.4);
+    align-items: center; justify-content: center;
+  }
+  @media (max-width: 900px) {
+    .mobile-fab { display: flex; }
+  }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-deep); }
+  ::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 3px; }
+
+  /* ===== LOADING ===== */
+  .skeleton {
+    background: linear-gradient(90deg, var(--bg-panel) 25%, var(--bg-hover) 50%, var(--bg-panel) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 4px;
+  }
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* ===== ADD GAME PANEL ===== */
+  .add-game-panel {
+    background: var(--bg-panel);
+    border: 1px dashed var(--border-hi);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .game-search-list { max-height: 200px; overflow-y: auto; margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+  .game-search-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 6px; cursor: pointer;
+    transition: background 0.1s; font-size: 14px;
+  }
+  .game-search-item:hover { background: var(--bg-hover); }
+  .game-search-item .gsi-icon { font-size: 18px; }
+  .game-search-item .gsi-name { font-weight: 600; flex: 1; }
+  .game-search-item .gsi-add {
+    font-size: 11px; padding: 3px 8px; border-radius: 4px;
+    background: rgba(0,212,255,0.1); color: var(--accent);
+    border: 1px solid rgba(0,212,255,0.2);
+  }
+
+  .empty-state {
+    grid-column: 1/-1;
+    text-align: center; padding: 60px 20px;
+    color: var(--text-2);
+  }
+  .empty-state .es-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state h3 { font-family: var(--font-head); font-size: 20px; margin-bottom: 6px; }
+  .empty-state p { font-size: 14px; color: var(--text-3); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="pulse-dot"></div>
+    Game<span>Pulse</span>
+  </a>
+  <div class="nav-search-wrap" style="position:relative;">
+    <div class="nav-search" id="navSearch">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Search games…" id="searchInput" autocomplete="off">
+    </div>
+    <div class="search-dropdown" id="searchDropdown" style="display:none;"></div>
+  </div>
+  <div class="nav-right" id="navRight">
+    <button class="btn btn-ghost" onclick="openModal('login')">Log In</button>
+    <button class="btn btn-primary" onclick="openModal('signup')">Sign Up Free</button>
+  </div>
+</nav>
+
+<!-- APP -->
+<div class="app">
+  <!-- HERO -->
+  <div class="hero-banner">
+    <div class="hero-content">
+      <h1 class="hero-title"><span>Live</span> Gaming Events — Right Now</h1>
+      <p class="hero-sub" id="heroSub">Showing top 10 games by active player count. <a href="#" onclick="openModal('signup');return false;" style="color:var(--accent);">Sign up free</a> to track any game.</p>
+      <div class="stats-row">
+        <div class="stat-chip"><span class="val" id="statLive">—</span><span class="lbl">live events</span></div>
+        <div class="stat-chip"><span class="val" id="statUpcoming">—</span><span class="lbl">starting soon</span></div>
+        <div class="stat-chip"><span class="val" id="statGames">—</span><span class="lbl">games tracked</span></div>
+        <div class="live-badge">Live Feed</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-section" id="userPanel"></div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">Filter by Status</div>
+        <button class="filter-btn active" data-filter="all" onclick="setFilter('all',this)">
+          🎮 All Games <span class="count" id="cntAll">0</span>
+        </button>
+        <button class="filter-btn" data-filter="live" onclick="setFilter('live',this)">
+          🟢 Live Events <span class="count" id="cntLive">0</span>
+        </button>
+        <button class="filter-btn" data-filter="upcoming" onclick="setFilter('upcoming',this)">
+          🟡 Upcoming <span class="count" id="cntUpcoming">0</span>
+        </button>
+        <button class="filter-btn" data-filter="none" onclick="setFilter('none',this)">
+          ⚪ No Events <span class="count" id="cntNone">0</span>
+        </button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">Genre</div>
+        <div class="genre-list" id="genreList"></div>
+      </div>
+
+      <div class="sidebar-section" id="lastUpdatedSection">
+        <div class="sidebar-title">Data Feed</div>
+        <div style="font-size:12px; color:var(--text-3); line-height:1.6; padding: 0 4px;">
+          <div style="margin-bottom:4px;">⏱ Last scraped: <span style="color:var(--accent);" id="lastScraped">just now</span></div>
+          <div>🔄 Next refresh: <span style="color:var(--yellow);" id="nextRefresh">15 min</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- FEED -->
+    <main class="feed">
+      <div id="userSection"></div>
+      <div class="feed-header">
+        <div class="feed-title" id="feedTitle">Top 10 Games</div>
+        <div class="feed-controls">
+          <select class="sort-select" onchange="setSort(this.value)">
+            <option value="rank">Sort: Player Rank</option>
+            <option value="events">Sort: Most Events</option>
+            <option value="name">Sort: Name A–Z</option>
+          </select>
+        </div>
+      </div>
+      <div class="game-grid" id="gameGrid"></div>
+    </main>
+  </div>
+
+  <!-- LOCKED OVERLAY (anonymous) -->
+  <div class="locked-overlay" id="lockedOverlay">
+    <div class="locked-cta">
+      <div class="locked-title">Track <span>200+ Games</span> for Free</div>
+      <div class="locked-sub">Create a free account to see all games, get personalized event alerts, and build your custom game watchlist.</div>
+      <div class="locked-btns">
+        <button class="btn btn-primary" onclick="openModal('signup')">Create Free Account</button>
+        <button class="btn btn-ghost" onclick="openModal('login')">Log In</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-backdrop" id="loginModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('login')">✕</button>
+    <div class="modal-title">Welcome back</div>
+    <div class="modal-sub">Log in to see your game watchlist</div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input class="form-input" type="email" placeholder="you@example.com" id="loginEmail">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" placeholder="••••••••" id="loginPass">
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:4px;" onclick="doLogin()">Log In</button>
+    <hr class="modal-divider">
+    <div class="modal-switch">Don't have an account? <a onclick="closeModal('login');openModal('signup');">Sign up free →</a></div>
+  </div>
+</div>
+
+<!-- SIGNUP MODAL -->
+<div class="modal-backdrop" id="signupModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('signup')">✕</button>
+    <div class="modal-title">Join GamePulse</div>
+    <div class="modal-sub">Free forever. No credit card required.</div>
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input class="form-input" type="text" placeholder="ChooseAGamerTag" id="signupUser">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input class="form-input" type="email" placeholder="you@example.com" id="signupEmail">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" placeholder="••••••••" id="signupPass">
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:4px;" onclick="doSignup()">Create Account</button>
+    <hr class="modal-divider">
+    <div class="modal-switch">Already have an account? <a onclick="closeModal('signup');openModal('login');">Log in →</a></div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- MOBILE FAB -->
+<button class="mobile-fab" onclick="document.getElementById('sidebar').classList.toggle('mobile-open')">☰</button>
+
+<script>
+// =============================================
+//  MOCK DATA — replace API_BASE calls with real
+// =============================================
+const now = Date.now();
+const H = 3600000, D = 86400000;
+
+const GAMES = [
+  {
+    id:1, name:"Fortnite", publisher:"Epic Games", genre:"Battle Royale",
+    icon:"🎮", rank:1, players:2800000, platform:"PC/Console/Mobile",
+    events:[
+      { name:"Chapter 6 Season 2", type:"Season", status:"live", ends: now + 42*D, source:"twitter" },
+      { name:"Spring Smash Event", type:"Limited-Time Mode", status:"live", ends: now + 4*D, source:"discord" },
+    ]
+  },
+  {
+    id:2, name:"Apex Legends", publisher:"Respawn / EA", genre:"Battle Royale",
+    icon:"🔫", rank:2, players:1900000, platform:"PC/Console",
+    events:[
+      { name:"Beast of Prey Collection", type:"Collection Event", status:"live", ends: now + 6*D, source:"twitter" },
+      { name:"Season 24 Ranked Reset", type:"Ranked", status:"upcoming", starts: now + 2*D, source:"official" },
+    ]
+  },
+  {
+    id:3, name:"League of Legends", publisher:"Riot Games", genre:"MOBA",
+    icon:"⚔️", rank:3, players:1700000, platform:"PC",
+    events:[
+      { name:"2025 Mid-Season Invitational", type:"Esports Event", status:"upcoming", starts: now + 14*D, source:"twitter" },
+      { name:"Spirit Blossom Event", type:"Seasonal", status:"live", ends: now + 9*D, source:"official" },
+    ]
+  },
+  {
+    id:4, name:"Destiny 2", publisher:"Bungie", genre:"FPS / MMO",
+    icon:"🌌", rank:4, players:1200000, platform:"PC/Console",
+    events:[
+      { name:"Festival of the Lost", type:"Holiday Event", status:"live", ends: now + 3*D, source:"discord" },
+      { name:"Iron Banner: Fortress", type:"PvP Event", status:"upcoming", starts: now + 1*D, source:"twitter" },
+    ]
+  },
+  {
+    id:5, name:"World of Warcraft", publisher:"Blizzard", genre:"MMORPG",
+    icon:"🐉", rank:5, players:1050000, platform:"PC",
+    events:[
+      { name:"Noblegarden", type:"Holiday Festival", status:"live", ends: now + 5*D, source:"official" },
+      { name:"Mythic+ Season 4", type:"Ranked Season", status:"live", ends: now + 28*D, source:"official" },
+    ]
+  },
+  {
+    id:6, name:"Genshin Impact", publisher:"HoYoverse", genre:"Action RPG",
+    icon:"✨", rank:6, players:980000, platform:"PC/Console/Mobile",
+    events:[
+      { name:"Vibrant Harriers Gliding Cup", type:"Timed Challenge", status:"live", ends: now + 7*D, source:"wiki" },
+      { name:"Version 5.6 Update", type:"Version Event", status:"upcoming", starts: now + 3*D, source:"twitter" },
+    ]
+  },
+  {
+    id:7, name:"Valorant", publisher:"Riot Games", genre:"Hero Shooter",
+    icon:"🎯", rank:7, players:920000, platform:"PC",
+    events:[
+      { name:"Act III Battlepass", type:"Battle Pass", status:"live", ends: now + 19*D, source:"official" },
+    ]
+  },
+  {
+    id:8, name:"Call of Duty: Warzone", publisher:"Activision", genre:"Battle Royale",
+    icon:"💣", rank:8, players:890000, platform:"PC/Console",
+    events:[
+      { name:"Season 4 Reloaded", type:"Content Update", status:"upcoming", starts: now + 1*D+12*H, source:"twitter" },
+      { name:"Double XP Weekend", type:"Bonus Event", status:"ending", ends: now + 8*H, source:"twitter" },
+    ]
+  },
+  {
+    id:9, name:"Overwatch 2", publisher:"Blizzard", genre:"Hero Shooter",
+    icon:"🦸", rank:9, players:760000, platform:"PC/Console",
+    events:[
+      { name:"Season 16: Stadium", type:"Season", status:"live", ends: now + 36*D, source:"official" },
+      { name:"Earth Day Challenge", type:"Limited Challenge", status:"live", ends: now + 2*D, source:"discord" },
+    ]
+  },
+  {
+    id:10, name:"Rocket League", publisher:"Psyonix / Epic", genre:"Sports",
+    icon:"🚗", rank:10, players:720000, platform:"PC/Console",
+    events:[
+      { name:"Spring Loaded Event", type:"Seasonal Event", status:"live", ends: now + 11*D, source:"twitter" },
+    ]
+  },
+  // --- Extended list (logged-in only) ---
+  {
+    id:11, name:"Path of Exile 2", publisher:"Grinding Gear", genre:"Action RPG",
+    icon:"💀", rank:11, players:680000, platform:"PC",
+    events:[
+      { name:"Dawn of the Hunt League", type:"League Season", status:"live", ends: now + 55*D, source:"official" },
+    ]
+  },
+  {
+    id:12, name:"Dota 2", publisher:"Valve", genre:"MOBA",
+    icon:"🗡️", rank:12, players:650000, platform:"PC",
+    events:[
+      { name:"The International 2025 Qualifiers", type:"Esports", status:"upcoming", starts: now + 18*D, source:"twitter" },
+      { name:"Spring Cleaning Event", type:"Seasonal", status:"live", ends: now + 6*D, source:"discord" },
+    ]
+  },
+  {
+    id:13, name:"Final Fantasy XIV", publisher:"Square Enix", genre:"MMORPG",
+    icon:"🌸", rank:13, players:610000, platform:"PC/Console",
+    events:[
+      { name:"Hatching-Tide 2025", type:"Holiday Event", status:"live", ends: now + 4*D, source:"official" },
+    ]
+  },
+  {
+    id:14, name:"Dead by Daylight", publisher:"Behaviour Interactive", genre:"Asymmetric",
+    icon:"🩸", rank:14, players:580000, platform:"PC/Console",
+    events:[
+      { name:"Tome 22: Epitaph", type:"Tome / Rift", status:"live", ends: now + 30*D, source:"wiki" },
+      { name:"Anniversary Event 2025", type:"Anniversary", status:"upcoming", starts: now + 9*D, source:"twitter" },
+    ]
+  },
+  {
+    id:15, name:"Helldivers 2", publisher:"Arrowhead / Sony", genre:"Co-op Shooter",
+    icon:"🪖", rank:15, players:540000, platform:"PC/Console",
+    events:[
+      { name:"Major Order: Reclaim Malevelon", type:"Community Event", status:"live", ends: now + 5*D, source:"discord" },
+    ]
+  },
+  {
+    id:16, name:"Honkai: Star Rail", publisher:"HoYoverse", genre:"Turn-Based RPG",
+    icon:"🌟", rank:16, players:510000, platform:"PC/Console/Mobile",
+    events:[
+      { name:"Trailblaze Continuance 3.2", type:"Version Event", status:"live", ends: now + 20*D, source:"twitter" },
+      { name:"Kakavasha's Banner", type:"Limited Banner", status:"live", ends: now + 10*D, source:"official" },
+    ]
+  },
+  {
+    id:17, name:"Pokemon GO", publisher:"Niantic", genre:"Location-Based",
+    icon:"⚡", rank:17, players:490000, platform:"Mobile",
+    events:[
+      { name:"Community Day: Larvesta", type:"Community Day", status:"upcoming", starts: now + 3*D, source:"official" },
+      { name:"Spring into Spring", type:"Seasonal Event", status:"live", ends: now + 2*D, source:"twitter" },
+    ]
+  },
+  {
+    id:18, name:"Diablo IV", publisher:"Blizzard", genre:"Action RPG",
+    icon:"😈", rank:18, players:460000, platform:"PC/Console",
+    events:[
+      { name:"Season of the Witch", type:"Season", status:"live", ends: now + 48*D, source:"official" },
+    ]
+  },
+  {
+    id:19, name:"Sea of Thieves", publisher:"Rare / Xbox", genre:"Sandbox",
+    icon:"🏴‍☠️", rank:19, players:430000, platform:"PC/Console",
+    events:[
+      { name:"Hunters of the Deep", type:"Seasonal Event", status:"live", ends: now + 14*D, source:"discord" },
+    ]
+  },
+  {
+    id:20, name:"Warframe", publisher:"Digital Extremes", genre:"FPS",
+    icon:"🤖", rank:20, players:410000, platform:"PC/Console",
+    events:[
+      { name:"Nightwave: Nora's Mix Vol. 9", type:"Nightwave Season", status:"live", ends: now + 40*D, source:"wiki" },
+      { name:"TennoCon 2025", type:"Annual Convention", status:"upcoming", starts: now + 45*D, source:"twitter" },
+    ]
+  },
+];
+
+const GENRES = [...new Set(GAMES.map(g => g.genre))];
+
+// =============================================
+//  STATE
+// =============================================
+let currentUser = null;
+let trackedGames = [1, 3, 6]; // default mock tracked IDs
+let activeFilter = 'all';
+let activeGenre = 'all';
+let sortBy = 'rank';
+let searchQuery = '';
+
+// =============================================
+//  INIT
+// =============================================
+document.addEventListener('DOMContentLoaded', () => {
+  buildGenreList();
+  render();
+  updateTimers();
+  setInterval(updateTimers, 60000);
+  setInterval(simulateFeedRefresh, 15*60*1000);
+
+  document.getElementById('searchInput').addEventListener('input', handleSearch);
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#navSearch') && !e.target.closest('#searchDropdown')) {
+      document.getElementById('searchDropdown').style.display = 'none';
+    }
+  });
+});
+
+// =============================================
+//  RENDER
+// =============================================
+function getVisibleGames() {
+  let games = currentUser ? GAMES : GAMES.slice(0, 10);
+
+  if (currentUser) {
+    const tab = document.querySelector('.tab-btn.active')?.dataset.tab;
+    if (tab === 'mine') {
+      games = GAMES.filter(g => trackedGames.includes(g.id));
+    }
+  }
+
+  if (activeGenre !== 'all') {
+    games = games.filter(g => g.genre === activeGenre);
+  }
+
+  if (activeFilter === 'live') games = games.filter(g => g.events.some(e => e.status === 'live' || e.status === 'ending'));
+  else if (activeFilter === 'upcoming') games = games.filter(g => g.events.some(e => e.status === 'upcoming'));
+  else if (activeFilter === 'none') games = games.filter(g => g.events.length === 0);
+
+  if (sortBy === 'events') games = [...games].sort((a,b) => b.events.length - a.events.length);
+  else if (sortBy === 'name') games = [...games].sort((a,b) => a.name.localeCompare(b.name));
+  else games = [...games].sort((a,b) => a.rank - b.rank);
+
+  return games;
+}
+
+function render() {
+  renderNav();
+  renderSidebar();
+  renderFeed();
+  updateStats();
+  const lo = document.getElementById('lockedOverlay');
+  lo.style.display = currentUser ? 'none' : 'block';
+}
+
+function renderNav() {
+  const navRight = document.getElementById('navRight');
+  if (currentUser) {
+    navRight.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent3));display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:700;color:#fff;font-size:14px;">${currentUser.name[0].toUpperCase()}</div>
+        <span style="font-size:14px;font-weight:600;">${currentUser.name}</span>
+        <button class="btn btn-ghost" style="padding:6px 12px;font-size:13px;" onclick="doLogout()">Log Out</button>
+      </div>`;
+    document.getElementById('heroSub').innerHTML = `Welcome back, <strong>${currentUser.name}</strong> — tracking ${trackedGames.length} games.`;
+  }
+}
+
+function renderSidebar() {
+  // User panel
+  const userPanel = document.getElementById('userPanel');
+  if (currentUser) {
+    userPanel.innerHTML = `
+      <div class="sidebar-title">Your Profile</div>
+      <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;margin-bottom:4px;">
+        <div class="user-avatar" style="width:36px;height:36px;font-size:15px;">${currentUser.name[0].toUpperCase()}</div>
+        <div>
+          <div style="font-family:var(--font-head);font-size:14px;font-weight:700;">${currentUser.name}</div>
+          <div style="font-size:11px;color:var(--text-3);">${trackedGames.length} games tracked</div>
+        </div>
+      </div>`;
+  } else {
+    userPanel.innerHTML = '';
+  }
+
+  // Counts
+  const all = GAMES; const lg = currentUser ? GAMES : GAMES.slice(0,10);
+  document.getElementById('cntAll').textContent = lg.length;
+  document.getElementById('cntLive').textContent = lg.filter(g => g.events.some(e => e.status==='live'||e.status==='ending')).length;
+  document.getElementById('cntUpcoming').textContent = lg.filter(g => g.events.some(e => e.status==='upcoming')).length;
+  document.getElementById('cntNone').textContent = lg.filter(g => g.events.length===0).length;
+}
+
+function buildGenreList() {
+  const list = document.getElementById('genreList');
+  const btn0 = document.createElement('button');
+  btn0.className = 'filter-btn active'; btn0.dataset.genre = 'all';
+  btn0.innerHTML = `All Genres <span class="count">${GAMES.length}</span>`;
+  btn0.onclick = () => setGenre('all', btn0);
+  list.appendChild(btn0);
+
+  GENRES.forEach(g => {
+    const count = GAMES.filter(gm => gm.genre === g).length;
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn'; btn.dataset.genre = g;
+    btn.innerHTML = `${g} <span class="count">${count}</span>`;
+    btn.onclick = () => setGenre(g, btn);
+    list.appendChild(btn);
+  });
+}
+
+function renderFeed() {
+  const grid = document.getElementById('gameGrid');
+  const title = document.getElementById('feedTitle');
+  const userSection = document.getElementById('userSection');
+
+  // Tabs for logged-in user
+  if (currentUser) {
+    userSection.innerHTML = `
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="top" onclick="switchTab('top',this)">🌐 Top 200 Games</button>
+        <button class="tab-btn" data-tab="mine" onclick="switchTab('mine',this)">⭐ My Games (${trackedGames.length})</button>
+        <button class="tab-btn" data-tab="add" onclick="switchTab('add',this)">+ Add Game</button>
+      </div>
+      <div id="addGamePanel" style="display:none;" class="add-game-panel">
+        <input class="form-input" type="text" placeholder="Search games to add…" id="addGameSearch" oninput="filterAddGames(this.value)" style="margin-bottom:8px;">
+        <div class="game-search-list" id="addGameList"></div>
+      </div>`;
+  } else {
+    userSection.innerHTML = '';
+  }
+
+  const games = getVisibleGames();
+  const tab = document.querySelector('.tab-btn.active')?.dataset.tab;
+
+  if (currentUser && tab === 'mine') {
+    title.textContent = `My Games (${trackedGames.length})`;
+  } else if (currentUser) {
+    title.textContent = `Top ${GAMES.length} Games`;
+  } else {
+    title.textContent = 'Top 10 Games by Player Count';
+  }
+
+  grid.innerHTML = '';
+  const maxPlayers = GAMES[0].players;
+
+  if (games.length === 0) {
+    grid.innerHTML = `<div class="empty-state"><div class="es-icon">🎮</div><h3>No games found</h3><p>Try adjusting your filters or adding games to your watchlist.</p></div>`;
+    return;
+  }
+
+  games.forEach(game => {
+    const hasLive = game.events.some(e => e.status === 'live' || e.status === 'ending');
+    const card = document.createElement('div');
+    card.className = `game-card ${hasLive ? 'has-live' : ''}`;
+
+    const eventsHtml = game.events.length === 0
+      ? `<div class="no-events">No active events right now</div>`
+      : game.events.map(ev => {
+          const dotClass = ev.status === 'live' ? 'dot-live' : ev.status === 'ending' ? 'dot-ending' : 'dot-upcoming';
+          const timerClass = ev.status === 'live' ? 'timer-live' : ev.status === 'ending' ? 'timer-ending' : 'timer-upcoming';
+          const timeStr = ev.status === 'upcoming'
+            ? `Starts in ${formatDuration(ev.starts - now)}`
+            : ev.status === 'ending'
+            ? `⚠ Ends in ${formatDuration(ev.ends - now)}`
+            : `Ends in ${formatDuration(ev.ends - now)}`;
+          const sourceIcon = { twitter:'🐦', discord:'💬', official:'📢', wiki:'📖', reddit:'🔴' }[ev.source] || '🌐';
+          return `
+            <div class="event-item">
+              <div class="event-dot ${dotClass}"></div>
+              <div class="event-body">
+                <div class="event-name">${ev.name}</div>
+                <div class="event-type">${ev.type} · ${sourceIcon} ${ev.source}</div>
+                <div class="event-timer ${timerClass}">${timeStr}</div>
+              </div>
+            </div>`;
+        }).join('');
+
+    const isTracked = trackedGames.includes(game.id);
+    const playerPct = Math.round((game.players / maxPlayers) * 100);
+
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="game-icon">${game.icon}</div>
+        <div class="card-meta">
+          <div class="card-game-name">${game.name}</div>
+          <div class="card-publisher">${game.publisher}</div>
+          <div class="card-tags">
+            <span class="tag tag-genre">${game.genre}</span>
+            <span class="tag tag-platform">${game.platform.split('/')[0]}</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-players">
+        <div class="player-bar-wrap"><div class="player-bar" style="width:${playerPct}%"></div></div>
+        <span class="player-count">${formatPlayers(game.players)}</span>
+        <span style="color:var(--text-3);font-size:11px;">active</span>
+      </div>
+      <div class="events-section">
+        <div class="events-label">${game.events.length > 0 ? `${game.events.length} Event${game.events.length>1?'s':''} Active/Upcoming` : 'Events'}</div>
+        ${eventsHtml}
+      </div>
+      <div class="card-footer">
+        <div class="rank-badge">Rank <span>#${game.rank}</span></div>
+        <div class="card-actions">
+          ${currentUser ? `<button class="icon-btn ${isTracked?'tracked':''}" onclick="toggleTrack(${game.id},this)">${isTracked?'★ Tracked':'☆ Track'}</button>` : `<button class="icon-btn" onclick="openModal('signup')">☆ Track</button>`}
+        </div>
+      </div>`;
+
+    grid.appendChild(card);
+  });
+}
+
+function updateStats() {
+  const games = currentUser ? GAMES : GAMES.slice(0, 10);
+  const liveCount = games.reduce((acc, g) => acc + g.events.filter(e => e.status==='live'||e.status==='ending').length, 0);
+  const upcomingCount = games.reduce((acc, g) => acc + g.events.filter(e => e.status==='upcoming').length, 0);
+  document.getElementById('statLive').textContent = liveCount;
+  document.getElementById('statUpcoming').textContent = upcomingCount;
+  document.getElementById('statGames').textContent = games.length;
+}
+
+// =============================================
+//  HELPERS
+// =============================================
+function formatDuration(ms) {
+  if (ms < 0) return 'ended';
+  const h = Math.floor(ms / H);
+  const d = Math.floor(ms / D);
+  if (d >= 2) return `${d}d`;
+  if (h >= 1) return `${h}h ${Math.floor((ms % H) / 60000)}m`;
+  return `${Math.floor(ms / 60000)}m`;
+}
+function formatPlayers(n) {
+  if (n >= 1000000) return `${(n/1000000).toFixed(1)}M`;
+  if (n >= 1000) return `${(n/1000).toFixed(0)}K`;
+  return n;
+}
+
+function updateTimers() {
+  document.querySelectorAll('.event-timer').forEach(el => {
+    // Timers re-render via full render cycle in production; here they're static per load
+  });
+  const mins = Math.floor(Math.random()*12)+3;
+  document.getElementById('nextRefresh').textContent = `${mins} min`;
+}
+
+function simulateFeedRefresh() {
+  showToast('🔄 Feed refreshed — events updated', 'info');
+}
+
+// =============================================
+//  FILTERS & SORT
+// =============================================
+function setFilter(f, el) {
+  activeFilter = f;
+  document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderFeed();
+}
+function setGenre(g, el) {
+  activeGenre = g;
+  document.querySelectorAll('[data-genre]').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderFeed();
+}
+function setSort(v) { sortBy = v; renderFeed(); }
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const addPanel = document.getElementById('addGamePanel');
+  if (addPanel) addPanel.style.display = tab === 'add' ? 'block' : 'none';
+  if (tab === 'add') { renderAddGames(''); }
+  renderFeed();
+}
+
+// =============================================
+//  ADD GAME (logged in)
+// =============================================
+function filterAddGames(q) { renderAddGames(q); }
+function renderAddGames(q) {
+  const list = document.getElementById('addGameList');
+  if (!list) return;
+  const filtered = GAMES.filter(g => g.name.toLowerCase().includes(q.toLowerCase()) && !trackedGames.includes(g.id));
+  list.innerHTML = filtered.slice(0, 10).map(g => `
+    <div class="game-search-item" onclick="addGame(${g.id})">
+      <span class="gsi-icon">${g.icon}</span>
+      <span class="gsi-name">${g.name}</span>
+      <span style="font-size:11px;color:var(--text-3);">${g.genre}</span>
+      <span class="gsi-add">+ Add</span>
+    </div>`).join('') || '<div style="padding:10px;color:var(--text-3);font-size:13px;">No more games to add</div>';
+}
+function addGame(id) {
+  if (!trackedGames.includes(id)) {
+    trackedGames.push(id);
+    const g = GAMES.find(x => x.id === id);
+    showToast(`✅ Added ${g.name} to your list`, 'success');
+    renderFeed();
+    renderSidebar();
+    renderAddGames(document.getElementById('addGameSearch')?.value || '');
+  }
+}
+function toggleTrack(id, btn) {
+  if (!currentUser) { openModal('signup'); return; }
+  if (trackedGames.includes(id)) {
+    trackedGames = trackedGames.filter(x => x !== id);
+    btn.textContent = '☆ Track'; btn.classList.remove('tracked');
+    showToast(`Removed from your list`, 'info');
+  } else {
+    trackedGames.push(id);
+    btn.textContent = '★ Tracked'; btn.classList.add('tracked');
+    const g = GAMES.find(x => x.id === id);
+    showToast(`✅ Now tracking ${g.name}`, 'success');
+  }
+  renderSidebar();
+}
+
+// =============================================
+//  AUTH
+// =============================================
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if (!email || !pass) { showToast('Please fill in all fields', 'info'); return; }
+  currentUser = { name: email.split('@')[0], email };
+  closeModal('login');
+  render();
+  showToast(`Welcome back, ${currentUser.name}! 👋`, 'success');
+}
+function doSignup() {
+  const name = document.getElementById('signupUser').value.trim();
+  const email = document.getElementById('signupEmail').value.trim();
+  const pass = document.getElementById('signupPass').value;
+  if (!name || !email || !pass) { showToast('Please fill in all fields', 'info'); return; }
+  currentUser = { name, email };
+  closeModal('signup');
+  render();
+  showToast(`Account created! Welcome, ${name} 🎮`, 'success');
+}
+function doLogout() {
+  currentUser = null;
+  trackedGames = [1, 3, 6];
+  activeFilter = 'all'; activeGenre = 'all'; sortBy = 'rank';
+  render();
+  showToast('Logged out successfully', 'info');
+  document.getElementById('heroSub').innerHTML = `Showing top 10 games by active player count. <a href="#" onclick="openModal('signup');return false;" style="color:var(--accent);">Sign up free</a> to track any game.`;
+}
+
+// =============================================
+//  MODAL
+// =============================================
+function openModal(type) {
+  document.getElementById(type + 'Modal').classList.add('open');
+}
+function closeModal(type) {
+  document.getElementById(type + 'Modal').classList.remove('open');
+}
+document.querySelectorAll('.modal-backdrop').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// =============================================
+//  SEARCH
+// =============================================
+function handleSearch(e) {
+  const q = e.target.value.trim().toLowerCase();
+  const dd = document.getElementById('searchDropdown');
+  if (!q) { dd.style.display = 'none'; return; }
+  const results = GAMES.filter(g => g.name.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q) || g.publisher.toLowerCase().includes(q)).slice(0, 6);
+  if (results.length === 0) { dd.style.display = 'none'; return; }
+  dd.innerHTML = results.map(g => `
+    <div class="search-result" onclick="jumpToGame(${g.id})">
+      <span class="sr-icon">${g.icon}</span>
+      <div><div class="sr-name">${g.name}</div><div class="sr-genre">${g.genre} · ${g.publisher}</div></div>
+      ${g.events.length > 0 ? `<span class="live-badge" style="margin-left:auto;">${g.events.filter(e=>e.status==='live').length} live</span>` : ''}
+    </div>`).join('');
+  dd.style.display = 'block';
+}
+function jumpToGame(id) {
+  if (!currentUser) { openModal('signup'); return; }
+  document.getElementById('searchDropdown').style.display = 'none';
+  document.getElementById('searchInput').value = '';
+  const card = document.querySelector(`.game-card`);
+  if (card) card.scrollIntoView({ behavior: 'smooth' });
+  showToast(`Jumping to game #${id}`, 'info');
+}
+
+// =============================================
+//  TOAST
+// =============================================
+function showToast(msg, type = 'info') {
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+</script>
+</body>
+</html>
