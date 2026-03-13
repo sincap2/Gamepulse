@@ -263,15 +263,21 @@
     padding: 16px 16px 12px;
   }
   .game-icon {
-    width: 52px; height: 52px; border-radius: 8px;
+    width: 64px; height: 64px; border-radius: 10px;
     background: var(--bg-panel);
     display: flex; align-items: center; justify-content: center;
-    font-size: 24px; flex-shrink: 0;
+    font-size: 26px; flex-shrink: 0;
     border: 1px solid var(--border);
     position: relative; overflow: hidden;
   }
-  .game-icon-img {
-    width: 100%; height: 100%; object-fit: cover; border-radius: 7px;
+  .game-icon img {
+    width: 100%; height: 100%; object-fit: cover;
+    object-position: center top; border-radius: 9px; display: block;
+  }
+  .game-icon .icon-fallback {
+    width: 100%; height: 100%; display: flex; align-items: center;
+    justify-content: center; font-size: 28px;
+    background: linear-gradient(135deg, var(--bg-hover), var(--bg-panel));
   }
   .card-meta { flex: 1; min-width: 0; }
   .card-game-name {
@@ -705,10 +711,13 @@
 const now = Date.now();
 const H = 3600000, D = 86400000;
 
+// logoUrl: Steam CDN for Steam games; null = show emoji fallback
+// Steam header format: https://cdn.cloudflare.steamstatic.com/steam/apps/{ID}/header.jpg
 const GAMES = [
   {
     id:1, name:"Fortnite", publisher:"Epic Games", genre:"Battle Royale",
-    icon:"🎮", rank:1, players:2800000, platform:"PC/Console/Mobile",
+    icon:"🎮", logoUrl:null, logoBg:"#1a1035",
+    rank:1, players:2800000, platform:"PC/Console/Mobile",
     events:[
       { name:"Chapter 6 Season 2", type:"Season", status:"live", ends: now + 42*D, source:"twitter" },
       { name:"Spring Smash Event", type:"Limited-Time Mode", status:"live", ends: now + 4*D, source:"discord" },
@@ -716,7 +725,8 @@ const GAMES = [
   },
   {
     id:2, name:"Apex Legends", publisher:"Respawn / EA", genre:"Battle Royale",
-    icon:"🔫", rank:2, players:1900000, platform:"PC/Console",
+    icon:"🔫", logoUrl:"https://cdn.cloudflare.steamstatic.com/steam/apps/1172470/header.jpg", logoBg:"#8b1a0e",
+    rank:2, players:1900000, platform:"PC/Console",
     events:[
       { name:"Beast of Prey Collection", type:"Collection Event", status:"live", ends: now + 6*D, source:"twitter" },
       { name:"Season 24 Ranked Reset", type:"Ranked", status:"upcoming", starts: now + 2*D, source:"official" },
@@ -724,7 +734,8 @@ const GAMES = [
   },
   {
     id:3, name:"League of Legends", publisher:"Riot Games", genre:"MOBA",
-    icon:"⚔️", rank:3, players:1700000, platform:"PC",
+    icon:"⚔️", logoUrl:null, logoBg:"#0a1628",
+    rank:3, players:1700000, platform:"PC",
     events:[
       { name:"2025 Mid-Season Invitational", type:"Esports Event", status:"upcoming", starts: now + 14*D, source:"twitter" },
       { name:"Spirit Blossom Event", type:"Seasonal", status:"live", ends: now + 9*D, source:"official" },
@@ -732,7 +743,8 @@ const GAMES = [
   },
   {
     id:4, name:"Destiny 2", publisher:"Bungie", genre:"FPS / MMO",
-    icon:"🌌", rank:4, players:1200000, platform:"PC/Console",
+    icon:"🌌", logoUrl:"https://cdn.cloudflare.steamstatic.com/steam/apps/1085660/header.jpg", logoBg:"#0d1a35",
+    rank:4, players:1200000, platform:"PC/Console",
     events:[
       { name:"Festival of the Lost", type:"Holiday Event", status:"live", ends: now + 3*D, source:"discord" },
       { name:"Iron Banner: Fortress", type:"PvP Event", status:"upcoming", starts: now + 1*D, source:"twitter" },
@@ -740,7 +752,8 @@ const GAMES = [
   },
   {
     id:5, name:"World of Warcraft", publisher:"Blizzard", genre:"MMORPG",
-    icon:"🐉", rank:5, players:1050000, platform:"PC",
+    icon:"🐉", logoUrl:null, logoBg:"#1a0a00",
+    rank:5, players:1050000, platform:"PC",
     events:[
       { name:"Noblegarden", type:"Holiday Festival", status:"live", ends: now + 5*D, source:"official" },
       { name:"Mythic+ Season 4", type:"Ranked Season", status:"live", ends: now + 28*D, source:"official" },
@@ -748,7 +761,8 @@ const GAMES = [
   },
   {
     id:6, name:"Genshin Impact", publisher:"HoYoverse", genre:"Action RPG",
-    icon:"✨", rank:6, players:980000, platform:"PC/Console/Mobile",
+    icon:"✨", logoUrl:null, logoBg:"#0e1f3d",
+    rank:6, players:980000, platform:"PC/Console/Mobile",
     events:[
       { name:"Vibrant Harriers Gliding Cup", type:"Timed Challenge", status:"live", ends: now + 7*D, source:"wiki" },
       { name:"Version 5.6 Update", type:"Version Event", status:"upcoming", starts: now + 3*D, source:"twitter" },
@@ -756,14 +770,16 @@ const GAMES = [
   },
   {
     id:7, name:"Valorant", publisher:"Riot Games", genre:"Hero Shooter",
-    icon:"🎯", rank:7, players:920000, platform:"PC",
+    icon:"🎯", logoUrl:null, logoBg:"#1a0005",
+    rank:7, players:920000, platform:"PC",
     events:[
       { name:"Act III Battlepass", type:"Battle Pass", status:"live", ends: now + 19*D, source:"official" },
     ]
   },
   {
     id:8, name:"Call of Duty: Warzone", publisher:"Activision", genre:"Battle Royale",
-    icon:"💣", rank:8, players:890000, platform:"PC/Console",
+    icon:"💣", logoUrl:null, logoBg:"#0f1a0f",
+    rank:8, players:890000, platform:"PC/Console",
     events:[
       { name:"Season 4 Reloaded", type:"Content Update", status:"upcoming", starts: now + 1*D+12*H, source:"twitter" },
       { name:"Double XP Weekend", type:"Bonus Event", status:"ending", ends: now + 8*H, source:"twitter" },
@@ -771,7 +787,8 @@ const GAMES = [
   },
   {
     id:9, name:"Overwatch 2", publisher:"Blizzard", genre:"Hero Shooter",
-    icon:"🦸", rank:9, players:760000, platform:"PC/Console",
+    icon:"🦸", logoUrl:null, logoBg:"#1a0f00",
+    rank:9, players:760000, platform:"PC/Console",
     events:[
       { name:"Season 16: Stadium", type:"Season", status:"live", ends: now + 36*D, source:"official" },
       { name:"Earth Day Challenge", type:"Limited Challenge", status:"live", ends: now + 2*D, source:"discord" },
@@ -779,7 +796,8 @@ const GAMES = [
   },
   {
     id:10, name:"Rocket League", publisher:"Psyonix / Epic", genre:"Sports",
-    icon:"🚗", rank:10, players:720000, platform:"PC/Console",
+    icon:"🚗", logoUrl:"https://cdn.cloudflare.steamstatic.com/steam/apps/252950/header.jpg", logoBg:"#001a35",
+    rank:10, players:720000, platform:"PC/Console",
     events:[
       { name:"Spring Loaded Event", type:"Seasonal Event", status:"live", ends: now + 11*D, source:"twitter" },
     ]
@@ -787,14 +805,16 @@ const GAMES = [
   // --- Extended list (logged-in only) ---
   {
     id:11, name:"Path of Exile 2", publisher:"Grinding Gear", genre:"Action RPG",
-    icon:"💀", rank:11, players:680000, platform:"PC",
+    icon:"💀", logoUrl:"https://cdn.cloudflare.steamstatic.com/steam/apps/2694490/header.jpg", logoBg:"#0a0a0a",
+    rank:11, players:680000, platform:"PC",
     events:[
       { name:"Dawn of the Hunt League", type:"League Season", status:"live", ends: now + 55*D, source:"official" },
     ]
   },
   {
     id:12, name:"Dota 2", publisher:"Valve", genre:"MOBA",
-    icon:"🗡️", rank:12, players:650000, platform:"PC",
+    icon:"🗡️", logoUrl:"https://cdn.cloudflare.steamstatic.com/steam/apps/570/header.jpg", logoBg:"#1a0000",
+    rank:12, players:650000, platform:"PC",
     events:[
       { name:"The International 2025 Qualifiers", type:"Esports", status:"upcoming", starts: now + 18*D, source:"twitter" },
       { name:"Spring Cleaning Event", type:"Seasonal", status:"live", ends: now + 6*D, source:"discord" },
@@ -802,14 +822,16 @@ const GAMES = [
   },
   {
     id:13, name:"Final Fantasy XIV", publisher:"Square Enix", genre:"MMORPG",
-    icon:"🌸", rank:13, players:610000, platform:"PC/Console",
+    icon:"🌸", logoUrl:"https://cdn.cloudflare.steamstatic.com/steam/apps/39210/header.jpg", logoBg:"#0d0820",
+    rank:13, players:610000, platform:"PC/Console",
     events:[
       { name:"Hatching-Tide 2025", type:"Holiday Event", status:"live", ends: now + 4*D, source:"official" },
     ]
   },
   {
     id:14, name:"Dead by Daylight", publisher:"Behaviour Interactive", genre:"Asymmetric",
-    icon:"🩸", rank:14, players:580000, platform:"PC/Console",
+    icon:"🩸", logoUrl:"https://cdn.cloudflare.steamstatic.com/steam/apps/381210/header.jpg", logoBg:"#1a0000",
+    rank:14, players:580000, platform:"PC/Console",
     events:[
       { name:"Tome 22: Epitaph", type:"Tome / Rift", status:"live", ends: now + 30*D, source:"wiki" },
       { name:"Anniversary Event 2025", type:"Anniversary", status:"upcoming", starts: now + 9*D, source:"twitter" },
@@ -817,14 +839,16 @@ const GAMES = [
   },
   {
     id:15, name:"Helldivers 2", publisher:"Arrowhead / Sony", genre:"Co-op Shooter",
-    icon:"🪖", rank:15, players:540000, platform:"PC/Console",
+    icon:"🪖", logoUrl:"https://cdn.cloudflare.steamstatic.com/steam/apps/553850/header.jpg", logoBg:"#1a1000",
+    rank:15, players:540000, platform:"PC/Console",
     events:[
       { name:"Major Order: Reclaim Malevelon", type:"Community Event", status:"live", ends: now + 5*D, source:"discord" },
     ]
   },
   {
     id:16, name:"Honkai: Star Rail", publisher:"HoYoverse", genre:"Turn-Based RPG",
-    icon:"🌟", rank:16, players:510000, platform:"PC/Console/Mobile",
+    icon:"🌟", logoUrl:"https://cdn.cloudflare.steamstatic.com/steam/apps/1297320/header.jpg", logoBg:"#0a0f2a",
+    rank:16, players:510000, platform:"PC/Console/Mobile",
     events:[
       { name:"Trailblaze Continuance 3.2", type:"Version Event", status:"live", ends: now + 20*D, source:"twitter" },
       { name:"Kakavasha's Banner", type:"Limited Banner", status:"live", ends: now + 10*D, source:"official" },
@@ -832,7 +856,8 @@ const GAMES = [
   },
   {
     id:17, name:"Pokemon GO", publisher:"Niantic", genre:"Location-Based",
-    icon:"⚡", rank:17, players:490000, platform:"Mobile",
+    icon:"⚡", logoUrl:null, logoBg:"#003a6b",
+    rank:17, players:490000, platform:"Mobile",
     events:[
       { name:"Community Day: Larvesta", type:"Community Day", status:"upcoming", starts: now + 3*D, source:"official" },
       { name:"Spring into Spring", type:"Seasonal Event", status:"live", ends: now + 2*D, source:"twitter" },
@@ -840,21 +865,24 @@ const GAMES = [
   },
   {
     id:18, name:"Diablo IV", publisher:"Blizzard", genre:"Action RPG",
-    icon:"😈", rank:18, players:460000, platform:"PC/Console",
+    icon:"😈", logoUrl:null, logoBg:"#1a0000",
+    rank:18, players:460000, platform:"PC/Console",
     events:[
       { name:"Season of the Witch", type:"Season", status:"live", ends: now + 48*D, source:"official" },
     ]
   },
   {
     id:19, name:"Sea of Thieves", publisher:"Rare / Xbox", genre:"Sandbox",
-    icon:"🏴‍☠️", rank:19, players:430000, platform:"PC/Console",
+    icon:"🏴‍☠️", logoUrl:"https://cdn.cloudflare.steamstatic.com/steam/apps/1172620/header.jpg", logoBg:"#001a2e",
+    rank:19, players:430000, platform:"PC/Console",
     events:[
       { name:"Hunters of the Deep", type:"Seasonal Event", status:"live", ends: now + 14*D, source:"discord" },
     ]
   },
   {
     id:20, name:"Warframe", publisher:"Digital Extremes", genre:"FPS",
-    icon:"🤖", rank:20, players:410000, platform:"PC/Console",
+    icon:"🤖", logoUrl:"https://cdn.cloudflare.steamstatic.com/steam/apps/230410/header.jpg", logoBg:"#001a1a",
+    rank:20, players:410000, platform:"PC/Console",
     events:[
       { name:"Nightwave: Nora's Mix Vol. 9", type:"Nightwave Season", status:"live", ends: now + 40*D, source:"wiki" },
       { name:"TennoCon 2025", type:"Annual Convention", status:"upcoming", starts: now + 45*D, source:"twitter" },
@@ -1055,9 +1083,13 @@ function renderFeed() {
     const isTracked = trackedGames.includes(game.id);
     const playerPct = Math.round((game.players / maxPlayers) * 100);
 
+    const iconHtml = game.logoUrl
+      ? `<img src="${game.logoUrl}" alt="${game.name}" onerror="this.parentNode.innerHTML='<div class=\\'icon-fallback\\'>${game.icon}</div>'">`
+      : `<div class="icon-fallback" style="background:linear-gradient(135deg,${game.logoBg||'var(--bg-hover)'},var(--bg-panel))">${game.icon}</div>`;
+
     card.innerHTML = `
       <div class="card-header">
-        <div class="game-icon">${game.icon}</div>
+        <div class="game-icon">${iconHtml}</div>
         <div class="card-meta">
           <div class="card-game-name">${game.name}</div>
           <div class="card-publisher">${game.publisher}</div>
@@ -1244,12 +1276,16 @@ function handleSearch(e) {
   if (!q) { dd.style.display = 'none'; return; }
   const results = GAMES.filter(g => g.name.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q) || g.publisher.toLowerCase().includes(q)).slice(0, 6);
   if (results.length === 0) { dd.style.display = 'none'; return; }
-  dd.innerHTML = results.map(g => `
+  dd.innerHTML = results.map(g => {
+    const thumbHtml = g.logoUrl
+      ? `<img src="${g.logoUrl}" alt="${g.name}" style="width:36px;height:36px;object-fit:cover;border-radius:5px;object-position:center top;" onerror="this.outerHTML='<span class=\\'sr-icon\\'>${g.icon}</span>'">`
+      : `<span class="sr-icon">${g.icon}</span>`;
+    return `
     <div class="search-result" onclick="jumpToGame(${g.id})">
-      <span class="sr-icon">${g.icon}</span>
+      ${thumbHtml}
       <div><div class="sr-name">${g.name}</div><div class="sr-genre">${g.genre} · ${g.publisher}</div></div>
       ${g.events.length > 0 ? `<span class="live-badge" style="margin-left:auto;">${g.events.filter(e=>e.status==='live').length} live</span>` : ''}
-    </div>`).join('');
+    </div>`}).join('');
   dd.style.display = 'block';
 }
 function jumpToGame(id) {
